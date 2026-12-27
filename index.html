@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Draw a shell and watch hermit crabs evolve to fit it." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>🐚</text></svg>" />
+    <title>Genetic Algorithm Demo</title>
+  </head>
+  <body>
+    <header>
+      <h1>Genetic Algorithm Demo</h1>
+      <p>
+        A genetic algorithm solves a problem the way evolution does. Here, the problem is to find a hermit crab that
+        fits a shell. Each crab has 21 genes that set its shape and color. The crabs with the best fit become parents, and their
+        children mix the genes of both parents with small random mutations. A crab never changes shape. When a better
+        crab is born, it takes the place of the previous best.
+      </p>
+      <button id="lab-open" aria-haspopup="dialog">Change the 21 genes of this crab yourself</button>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="Shell and best crab">
+        <p id="message" role="status"></p>
+        <div id="result" role="status">
+          <p id="result-count"></p>
+          <p id="result-detail"></p>
+        </div>
+        <canvas id="stage" role="img" aria-label="The shell beside the best crab. Also the drawing area."></canvas>
+        <div class="captions" id="captions">
+          <p>The shell</p>
+          <p>Best crab of generation <span id="crab-generation">0</span></p>
+        </div>
+        <div class="presets" id="presets"><span>Shell:</span></div>
+      </section>
+
+      <div class="column">
+        <section class="box options" aria-label="Options and progress">
+        <div class="readout">
+          <p class="big"><span><b id="fill">0</b>%</span><small>of the shell filled</small></p>
+          <p class="big"><span id="generation">0</span><small id="generation-label">generations</small></p>
+        </div>
+
+        <div class="controls">
+          <button id="run" class="primary">Start</button>
+          <button id="restart">New population</button>
+          <fieldset id="speed">
+            <legend>Speed</legend>
+            <label><input type="radio" name="speed" value="slow" checked /><span>Slow</span></label>
+            <label><input type="radio" name="speed" value="normal" /><span>Normal</span></label>
+            <label><input type="radio" name="speed" value="fast" /><span>Fast</span></label>
+          </fieldset>
+          <label class="slider">Mutation <input id="mutation" type="range" min="0" max="3" step="0.1" value="1" /></label>
+        </div>
+
+        <div class="history">
+          <p class="key"><span class="best">Best crab</span><span class="median">Median crab</span></p>
+          <canvas id="chart" aria-hidden="true"></canvas>
+          <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Look back at the best crab of a generation" />
+          <p class="hint">Drag to look back at earlier crabs.</p>
+        </div>
+        </section>
+
+        <section class="box families">
+          <h2>Four families</h2>
+          <p class="hint">Each family has 60 crabs that breed with each other. Every 30 generations, a copy of its best crab joins the next family. The columns show rank by fit, from best to worst. Children inherit their color.</p>
+          <div class="family-grid">
+            <span>Rank</span>
+            <div class="ranks" id="ranks"></div>
+            <div class="names"><span>Family 1</span><span>Family 2</span><span>Family 3</span><span>Family 4</span></div>
+            <canvas id="families" role="img" aria-label="Crabs from each family, by rank"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      A sequel to <a href="https://github.com/ecairol/conch-shell-genetic-algorithm">the 2016 conch shell genetic algorithm</a>
+    </footer>
+    <dialog id="lab" aria-labelledby="lab-title">
+      <header>
+        <h2 id="lab-title">The 21 genes of a crab</h2>
+        <button id="lab-close">Close</button>
+        <p>
+          Every crab is a list of 21 numbers from 0 to 1. Move a slider to change one number, and try to beat evolution
+          by hand. A small change to a bend near the head swings the whole body, which is why this search is hard.
+        </p>
+      </header>
+      <div class="lab-body">
+        <section class="stage" aria-label="Your crab in the shell">
+          <canvas id="lab-stage" role="img" aria-label="Your crab in the shell"></canvas>
+          <div class="presets" id="lab-shells"><span>Shell:</span></div>
+        </section>
+      <div class="column">
+        <section class="box options" aria-label="Fit">
+          <div class="readout three">
+            <p class="big"><span id="lab-score">0</span><small>fit score, up to 100</small></p>
+            <p class="big"><span><b id="lab-fill">0</b>%</span><small>of the shell filled</small></p>
+            <p class="big"><span><b id="lab-spill">0</b>%</span><small>pokes outside</small></p>
+          </div>
+          <div class="controls">
+            <button id="lab-random">Random crab</button>
+            <button id="lab-mutate">Mutate a little</button>
+            <button id="lab-reset">Undo all changes</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <h3>Body width, 7 genes</h3>
+          <p class="hint">Each slider sets how thick the body is at one point.</p>
+          <div class="equalizer" id="lab-widths"></div>
+          <p class="ends"><span>Head</span><span>Tail</span></p>
+        </section>
+
+        <section class="box">
+          <h3>Body bend, 7 genes</h3>
+          <p class="hint">The middle is straight. Up and down bend the body in opposite directions.</p>
+          <div class="equalizer" id="lab-bends"></div>
+          <p class="ends"><span>Head</span><span>Tail</span></p>
+        </section>
+
+        <section class="box">
+          <h3>Head and pose, 7 genes</h3>
+          <p class="hint">Eye stalks, claw balance, and color do not change the score.</p>
+          <div class="genes" id="lab-pose"></div>
+        </section>
+      </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
