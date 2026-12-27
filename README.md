@@ -1,6 +1,8 @@
 # Hermit Crab Genetic Algorithm
 
-Draw a shell, and watch hermit crabs evolve to fit it.
+This is a sequel to [conch-shell-genetic-algorithm](https://github.com/ecairol/conch-shell-genetic-algorithm), a small experiment from 2016 in which triangles evolved to match a triangular shell. That experiment was inspired by [Machine Learning: Introduction to Genetic Algorithms](https://burakkanber.com/blog/machine-learning-genetic-algorithms-part-1-javascript/) by Burak Kanber.
+
+In this new demo, you can select different types of shells or even draw one yourself. There are also four families of crabs that compete for the same shell. Watch the hermit crab population evolve to fit it.
 
 **[Try the live demo](https://genetic-algorithm.space.fast/)**
 
@@ -87,11 +89,3 @@ There is no framework. The page uses TypeScript, Canvas 2D, and a Web Worker.
 
 - After a shell change, the crabs can get stuck in a poor fit. "New population" starts again from random crabs.
 - In a spiral, the crab usually leaves the innermost coil empty.
-
-## Origin
-
-This is a sequel to [conch-shell-genetic-algorithm](https://github.com/ecairol/conch-shell-genetic-algorithm), a small experiment from 2016 in which triangles evolved to match a triangular shell.
-
-## License
-
-[MIT](LICENSE)
