@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T19:28:38Z",
+  "title": "Design System: Genetic Algorithm Demo",
+  "extensions": {
+    "colorMeta": {
+      "ocean": {
+        "role": "primary",
+        "displayName": "Ocean",
+        "canonical": "oklch(85.2% 0.056 229)",
+        "tonalRamp": [
+          "oklch(15% 0.056 229)",
+          "oklch(27% 0.056 229)",
+          "oklch(38% 0.056 229)",
+          "oklch(50% 0.056 229)",
+          "oklch(62% 0.056 229)",
+          "oklch(74% 0.056 229)",
+          "oklch(85% 0.056 229)",
+          "oklch(95% 0.056 229)"
+        ]
+      },
+      "deep": {
+        "role": "primary",
+        "displayName": "Deep Ocean",
+        "canonical": "oklch(40.9% 0.077 236)",
+        "tonalRamp": [
+          "oklch(15% 0.077 236)",
+          "oklch(27% 0.077 236)",
+          "oklch(38% 0.077 236)",
+          "oklch(50% 0.077 236)",
+          "oklch(62% 0.077 236)",
+          "oklch(74% 0.077 236)",
+          "oklch(85% 0.077 236)",
+          "oklch(95% 0.06 236)"
+        ]
+      },
+      "foam": {
+        "role": "secondary",
+        "displayName": "Foam",
+        "canonical": "oklch(95.3% 0.024 88)",
+        "tonalRamp": [
+          "oklch(15% 0.024 88)",
+          "oklch(27% 0.024 88)",
+          "oklch(38% 0.024 88)",
+          "oklch(50% 0.024 88)",
+          "oklch(62% 0.024 88)",
+          "oklch(74% 0.024 88)",
+          "oklch(85% 0.024 88)",
+          "oklch(95% 0.024 88)"
+        ]
+      },
+      "sand": {
+        "role": "secondary",
+        "displayName": "Sand",
+        "canonical": "oklch(87.3% 0.067 86)",
+        "tonalRamp": [
+          "oklch(15% 0.067 86)",
+          "oklch(27% 0.067 86)",
+          "oklch(38% 0.067 86)",
+          "oklch(50% 0.067 86)",
+          "oklch(62% 0.067 86)",
+          "oklch(74% 0.067 86)",
+          "oklch(85% 0.067 86)",
+          "oklch(95% 0.06 86)"
+        ]
+      },
+      "dune": {
+        "role": "secondary",
+        "displayName": "Dune",
+        "canonical": "oklch(78.6% 0.102 84)",
+        "tonalRamp": [
+          "oklch(15% 0.102 84)",
+          "oklch(27% 0.102 84)",
+          "oklch(38% 0.102 84)",
+          "oklch(50% 0.102 84)",
+          "oklch(62% 0.102 84)",
+          "oklch(74% 0.102 84)",
+          "oklch(85% 0.102 84)",
+          "oklch(95% 0.06 84)"
+        ]
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "Ochre",
+        "canonical": "oklch(47.5% 0.095 72)",
+        "tonalRamp": [
+          "oklch(15% 0.095 72)",
+          "oklch(27% 0.095 72)",
+          "oklch(38% 0.095 72)",
+          "oklch(50% 0.095 72)",
+          "oklch(62% 0.095 72)",
+          "oklch(74% 0.095 72)",
+          "oklch(85% 0.095 72)",
+          "oklch(95% 0.06 72)"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Mark Green",
+        "canonical": "oklch(48.7% 0.095 155)",
+        "tonalRamp": [
+          "oklch(15% 0.095 155)",
+          "oklch(27% 0.095 155)",
+          "oklch(38% 0.095 155)",
+          "oklch(50% 0.095 155)",
+          "oklch(62% 0.095 155)",
+          "oklch(74% 0.095 155)",
+          "oklch(85% 0.095 155)",
+          "oklch(95% 0.06 155)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "oklch(27.4% 0.046 241)",
+        "tonalRamp": [
+          "oklch(15% 0.046 241)",
+          "oklch(27% 0.046 241)",
+          "oklch(38% 0.046 241)",
+          "oklch(50% 0.046 241)",
+          "oklch(62% 0.046 241)",
+          "oklch(74% 0.046 241)",
+          "oklch(85% 0.046 241)",
+          "oklch(95% 0.046 241)"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "oklch(60.2% 0.013 210)",
+        "tonalRamp": [
+          "oklch(15% 0.013 210)",
+          "oklch(27% 0.013 210)",
+          "oklch(38% 0.013 210)",
+          "oklch(50% 0.013 210)",
+          "oklch(62% 0.013 210)",
+          "oklch(74% 0.013 210)",
+          "oklch(85% 0.013 210)",
+          "oklch(95% 0.013 210)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "rgb(16 42 60 / 0.3)",
+        "tonalRamp": [
+          "oklch(15% 0.046 241)",
+          "oklch(27% 0.046 241)",
+          "oklch(38% 0.046 241)",
+          "oklch(50% 0.046 241)",
+          "oklch(62% 0.046 241)",
+          "oklch(74% 0.046 241)",
+          "oklch(85% 0.046 241)",
+          "oklch(95% 0.046 241)"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "canonical": "oklch(41.6% 0.146 32)",
+        "tonalRamp": [
+          "oklch(15% 0.146 32)",
+          "oklch(27% 0.146 32)",
+          "oklch(38% 0.146 32)",
+          "oklch(50% 0.146 32)",
+          "oklch(62% 0.146 32)",
+          "oklch(74% 0.146 32)",
+          "oklch(85% 0.146 32)",
+          "oklch(95% 0.06 32)"
+        ]
+      },
+      "shell-hollow": {
+        "role": "neutral",
+        "displayName": "Shell Hollow",
+        "canonical": "oklch(97.4% 0.017 88)",
+        "tonalRamp": [
+          "oklch(15% 0.017 88)",
+          "oklch(27% 0.017 88)",
+          "oklch(38% 0.017 88)",
+          "oklch(50% 0.017 88)",
+          "oklch(62% 0.017 88)",
+          "oklch(74% 0.017 88)",
+          "oklch(85% 0.017 88)",
+          "oklch(95% 0.017 88)"
+        ]
+      },
+      "shell-wall": {
+        "role": "neutral",
+        "displayName": "Shell Wall",
+        "canonical": "oklch(90.4% 0.084 77)",
+        "tonalRamp": [
+          "oklch(15% 0.084 77)",
+          "oklch(27% 0.084 77)",
+          "oklch(38% 0.084 77)",
+          "oklch(50% 0.084 77)",
+          "oklch(62% 0.084 77)",
+          "oklch(74% 0.084 77)",
+          "oklch(85% 0.084 77)",
+          "oklch(95% 0.06 77)"
+        ]
+      },
+      "shell-stitch": {
+        "role": "neutral",
+        "displayName": "Shell Stitch",
+        "canonical": "oklch(73.6% 0.133 57)",
+        "tonalRamp": [
+          "oklch(15% 0.133 57)",
+          "oklch(27% 0.133 57)",
+          "oklch(38% 0.133 57)",
+          "oklch(50% 0.133 57)",
+          "oklch(62% 0.133 57)",
+          "oklch(74% 0.133 57)",
+          "oklch(85% 0.133 57)",
+          "oklch(95% 0.06 57)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The head of the lesson sheet and of the dialog."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step names and beach names."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Figure names."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "The fit of the best crab on each beach card. No tabular numerals."
+      },
+      "numeral-sm": {
+        "displayName": "Numeral Small",
+        "purpose": "The generation count and the step numbers. No tabular numerals."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The first paragraph below the title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All text. Maximum line length 62ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, control names, chart keys, and the words next to a numeral."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Hints, figure notes, row names, and the footer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog-lift",
+        "value": "0 1.5rem 4rem -1rem rgb(16 42 60 / 0.6)",
+        "purpose": "The gene editor dialog only."
+      },
+      {
+        "name": "sticky-edge",
+        "value": "0 0.6rem 0.9rem -0.7rem rgb(16 42 60 / 0.55)",
+        "purpose": "Below the sticky beach cards only. The beach cards are sticky below 1200px on a screen taller than 44rem."
+      },
+      {
+        "name": "hairline",
+        "value": "inset 0 0 0 1px #788385",
+        "purpose": "The 1px border of a segment."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-ground",
+        "value": "background-color 0.15s",
+        "purpose": "The hover change of a button."
+      },
+      {
+        "name": "meter-width",
+        "value": "width 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The fill of the mutated-genes bar."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none",
+        "purpose": "Both transitions stop when the visitor prefers reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "one-column",
+        "value": "max-width: 1199px"
+      },
+      {
+        "name": "short-desktop",
+        "value": "min-width: 1200px and max-height: 43rem"
+      },
+      {
+        "name": "phone",
+        "value": "max-width: 599px"
+      },
+      {
+        "name": "tablet",
+        "value": "min-width: 600px and max-width: 1199px"
+      },
+      {
+        "name": "tall-screen-sticky-beach-cards",
+        "value": "max-width: 1199px and min-height: 44rem"
+      },
+      {
+        "name": "coarse-pointer",
+        "value": "pointer: coarse"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The default action: foam ground, 2px navy ink border, 4px radius.",
+      "html": "<button class=\"ds-btn\">Random crab</button>",
+      "css": ".ds-btn { min-height: 2.5rem; padding: 0 1rem; border: 2px solid var(--ink, #102a3c); border-radius: 4px; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 0.15s; } .ds-btn:hover { background: var(--sand, #e9d3a3); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #102a3c); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.5; cursor: default; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action. It sits on the deep generation bar, to the right of the New population link button.",
+      "html": "<div class=\"ds-office\"><p class=\"ds-count\">Generation <b>49</b></p><div class=\"ds-actions\"><button class=\"ds-btn-link\">New population</button><button class=\"ds-btn-primary\">Start</button></div></div>",
+      "css": ".ds-office { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.75rem 0.6rem 1.25rem; background: var(--deep, #14506e); color: var(--foam, #f6efde); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-count { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; margin: 0; } .ds-actions { display: flex; flex: none; align-items: center; gap: 1rem; } .ds-count b { min-width: 3ch; font: 900 3rem/1 var(--slab, 'Besley Variable', Georgia, serif); } .ds-btn-primary { min-width: 9.5rem; min-height: 2.75rem; padding: 0 1rem; border: 2px solid var(--sand, #e9d3a3); border-radius: 4px; background: var(--sand, #e9d3a3); color: var(--ink, #102a3c); font: 600 1.05rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 0.15s; } .ds-btn-primary:hover { border-color: var(--foam, #f6efde); background: var(--foam, #f6efde); } .ds-btn-primary:focus-visible { outline: 3px solid var(--foam, #f6efde); outline-offset: 2px; } .ds-btn-link { min-height: 2.5rem; padding: 0 0.25rem; border: 0; background: none; color: inherit; font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; text-decoration: underline 2px; text-underline-offset: 0.2em; cursor: pointer; } .ds-btn-link:hover { text-decoration-color: var(--sand, #e9d3a3); } .ds-btn-link:focus-visible { outline: 3px solid var(--foam, #f6efde); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pressed Button",
+      "kind": "button",
+      "refersTo": "button-pressed",
+      "description": "A selected shell type. The pressed state has a navy ink ground.",
+      "html": "<div class=\"ds-presets\"><button class=\"ds-btn ds-btn-on\" aria-pressed=\"true\">Conch</button><button class=\"ds-btn\" aria-pressed=\"false\">Spiral</button><button class=\"ds-btn\" aria-pressed=\"false\">Horn</button></div>",
+      "css": ".ds-btn { min-height: 2.5rem; padding: 0 1rem; border: 2px solid var(--ink, #102a3c); border-radius: 4px; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 0.15s; } .ds-btn:hover { background: var(--sand, #e9d3a3); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #102a3c); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.5; cursor: default; } .ds-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ds-btn-on { background: var(--ink, #102a3c); color: var(--foam, #f6efde); } .ds-btn-on:hover { background: var(--deep, #14506e); }"
+    },
+    {
+      "name": "Segments",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "A radio group for one choice, such as the speed.",
+      "html": "<fieldset class=\"ds-seg\"><legend>Speed</legend><label><input type=\"radio\" name=\"ds-speed\" checked><span>Slow</span></label><label><input type=\"radio\" name=\"ds-speed\"><span>Normal</span></label><label><input type=\"radio\" name=\"ds-speed\"><span>Fast</span></label></fieldset>",
+      "css": ".ds-seg { display: flex; align-items: center; margin: 0; padding: 0; border: 0; color: var(--ink, #102a3c); font: 400 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-seg legend { float: left; margin-right: 0.6rem; padding: 0; font-weight: 600; } .ds-seg label { position: relative; cursor: pointer; } .ds-seg label + label { margin-left: 0.3rem; } .ds-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; } .ds-seg span { display: block; padding: 0.35rem 0.75rem; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge, #788385); } .ds-seg label:hover span { background: var(--sand, #e9d3a3); } .ds-seg input:checked + span { background: var(--ink, #102a3c); color: var(--foam, #f6efde); font-weight: 600; } .ds-seg input:focus-visible + span { outline: 3px solid var(--ink, #102a3c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Beach Card",
+      "kind": "card",
+      "refersTo": "fit-panel",
+      "description": "A name band, a sand floor, and a fit panel. The fit panel wraps, and the label moves below the numeral on a narrow card.",
+      "html": "<div class=\"ds-beach\"><h2 class=\"ds-beach-name\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9c3.3 0 3.3-3 6.7-3s3.3 3 6.6 3S18.7 6 22 6M2 17c3.3 0 3.3-3 6.7-3s3.3 3 6.6 3 3.4-3 6.7-3\"/></svg>Normal beach</h2><div class=\"ds-beach-floor\"></div><p class=\"ds-fit\"><b>89%</b> <span>fit of the best crab</span></p></div>",
+      "css": ".ds-beach { width: 20rem; color: var(--ink, #102a3c); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-beach-name { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.65rem 1.25rem; background: var(--deep, #14506e); color: var(--foam, #f6efde); font: 700 1.35rem/1.1 var(--slab, 'Besley Variable', Georgia, serif); } .ds-beach-name svg { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; } .ds-beach-floor { height: 9rem; background: var(--sand, #e9d3a3); } .ds-fit { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; min-height: 5.5rem; margin: 0; padding: 0.75rem 1.25rem; background: var(--foam, #f6efde); } .ds-fit b { flex: none; min-width: 2ch; font: 900 4.25rem/0.9 var(--slab, 'Besley Variable', Georgia, serif); }"
+    },
+    {
+      "name": "Radioactive Name Band",
+      "kind": "custom",
+      "refersTo": "band-radioactive",
+      "description": "The dune band with navy ink text.",
+      "html": "<div class=\"ds-hot\"><h2 class=\"ds-hot-name\">Radioactive beach</h2></div>",
+      "css": ".ds-hot { width: 20rem; } .ds-hot-name { margin: 0; padding: 0.65rem 1.25rem; background: var(--dune, #d8b46a); color: var(--ink, #102a3c); font: 700 1.35rem/1.1 var(--slab, 'Besley Variable', Georgia, serif); }"
+    },
+    {
+      "name": "Lesson Step",
+      "kind": "card",
+      "refersTo": "sheet-lesson",
+      "description": "A foam sheet with a 2px rule, a slab step number, a step name, and text.",
+      "html": "<div class=\"ds-sheet\"><ol class=\"ds-steps\"><li><h3>Fit</h3><p>We set the goal: a shell. Both beaches have the same type of shell.</p></li></ol></div>",
+      "css": ".ds-sheet { max-width: 31rem; padding: 2rem 2rem 2.25rem; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 400 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-steps { margin: 0; padding: 0; list-style: none; counter-reset: ds-step; } .ds-steps > li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); row-gap: 0.75rem; padding-top: 1.25rem; border-top: 2px solid var(--ink, #102a3c); counter-increment: ds-step; } .ds-steps > li::before { content: counter(ds-step); grid-row: 1 / span 2; font: 900 3rem/0.8 var(--slab, 'Besley Variable', Georgia, serif); } .ds-steps > li > * { grid-column: 2; margin: 0; } .ds-steps h3 { font: 700 1.5rem/1.1 var(--slab, 'Besley Variable', Georgia, serif); }"
+    },
+    {
+      "name": "Chart Key",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "The key of the chart. The Radioactive line has dashes as a second signal.",
+      "html": "<p class=\"ds-key\">Fit of the best crab <span>Normal beach</span><span class=\"ds-key-hot\">Radioactive beach</span></p>",
+      "css": ".ds-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: center; margin: 0; padding: 1rem 1.25rem; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-key span { display: inline-flex; align-items: center; gap: 0.5rem; } .ds-key span::before { content: ''; width: 1.75rem; border-top: 3px solid var(--deep, #14506e); } .ds-key .ds-key-hot::before { border-top: 3px dashed var(--ochre, #7d5210); }"
+    },
+    {
+      "name": "Gene Lanes",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Gene source cells are navy ink squares. Mutation marks are green circles.",
+      "html": "<div class=\"ds-lanes\"><span>Parent 1</span><i class=\"ds-on\"></i><i class=\"ds-on\"></i><i class=\"ds-on\"></i><i></i><i></i><i></i><i></i><span>Parent 2</span><i></i><i></i><i></i><i class=\"ds-on\"></i><i class=\"ds-on\"></i><i class=\"ds-on\"></i><i class=\"ds-on\"></i><span>Mutated</span><i class=\"ds-spot\"></i><i class=\"ds-spot ds-on\"></i><i class=\"ds-spot\"></i><i class=\"ds-spot\"></i><i class=\"ds-spot\"></i><i class=\"ds-spot ds-on\"></i><i class=\"ds-spot\"></i></div>",
+      "css": ".ds-lanes { display: grid; grid-template-columns: 4.6rem repeat(7, 1.1rem); gap: 3px 2px; align-items: center; padding: 1.25rem; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 600 0.8rem/1.2 'Libre Franklin Variable', system-ui, sans-serif; } .ds-lanes i { aspect-ratio: 1; border: 1px solid var(--edge, #788385); } .ds-lanes i.ds-on { border-color: var(--ink, #102a3c); background: var(--ink, #102a3c); } .ds-lanes i.ds-spot { border-radius: 50%; } .ds-lanes i.ds-spot.ds-on { border-color: var(--green, #2a6f47); background: var(--green, #2a6f47); }"
+    },
+    {
+      "name": "Radiation Slider and Meter",
+      "kind": "input",
+      "refersTo": "sheet",
+      "description": "The green range input from the controls row of the chart sheet, and the green mutated-genes bar. The range is 1 to 4.",
+      "html": "<div class=\"ds-rad\"><label class=\"ds-slider\"><span>Radiation on the Radioactive beach</span><input type=\"range\" min=\"1\" max=\"4\" step=\"0.1\" value=\"3\"><output>3× the mutation of the Normal beach</output></label><p class=\"ds-rate\"><span>Radioactive</span><span class=\"ds-bar\"><i></i></span><span>2.9 genes</span></p></div>",
+      "css": ".ds-rad { display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--foam, #f6efde); color: var(--ink, #102a3c); font: 600 1rem/1.55 'Libre Franklin Variable', system-ui, sans-serif; } .ds-slider { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.75rem; } .ds-slider span { flex-basis: 100%; } .ds-slider input { flex: 1 1 10rem; max-width: 16rem; accent-color: var(--green, #2a6f47); } .ds-slider input:focus-visible { outline: 3px solid var(--ink, #102a3c); outline-offset: 2px; } .ds-slider output { font-weight: 400; } .ds-rate { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 6.5rem; gap: 0.75rem; align-items: center; margin: 0; font-size: 0.9rem; } .ds-bar { height: 0.7rem; border: 1px solid var(--edge, #788385); } .ds-bar i { display: block; width: 45%; height: 100%; background: var(--green, #2a6f47); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Two Beaches",
+    "overview": "The page puts two beaches on an ocean ground. A light ocean blue ground holds foam beige sheets. Each sheet is a flat piece of paper with square corners. The two beach cards have sand floors and name bands. Each beach card has a slab numeral for the fit. A printed show catalogue is the visual source of this look.\n\nThe system has high contrast and few colors. Navy ink carries all text. A fat slab face carries names and numerals, and a sans face carries text. Each step of the lesson sits next to its live evidence.\n\nThe user pinned the palette in these words: \"light blue ocean, beige from the ocean foam, and sand color, green for minor things.\" The user rejected a palette that green leads. A finish review removed a yellow beach floor because yellow is outside the pinned palette. The owner later removed the show words from the copy, and the look stayed the same.",
+    "keyCharacteristics": [
+      "A light ocean blue ground with flat foam beige sheets.",
+      "Sand beach floors below name bands, with a slab numeral for the fit of each beach.",
+      "Fat slab names and numerals in navy ink.",
+      "Green only on small marks.",
+      "A second signal for each state: a dash, a shape, or a text label.",
+      "Square sheets and 4px buttons."
+    ],
+    "rules": [
+      {
+        "name": "The Pinned Palette Rule",
+        "body": "The user pinned ocean blue, foam beige, and sand. A new surface color must come from these three families.",
+        "section": "colors"
+      },
+      {
+        "name": "The Minor Green Rule",
+        "body": "Green goes only on small marks: mutation marks, a slider, a link underline, a thin bar. Green never fills a sheet, a band, a button, or a headline.",
+        "section": "colors"
+      },
+      {
+        "name": "The Second Signal Rule",
+        "body": "Hue never carries a state alone. The Radioactive chart line has dashes. The selected chart markers have different shapes. Mutation marks are circles, and gene source cells are squares.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mirror Rule",
+        "body": "The canvas code cannot read the CSS tokens when the module loads. `src/render.ts` holds copies of the palette as constants. Change a color in `src/style.css` and in `src/render.ts` in the same commit. Both beach floor constants in `src/render.ts` equal the sand token.",
+        "section": "colors"
+      },
+      {
+        "name": "The Slab Numeral Rule",
+        "body": "Besley has a broken tabular zero. Never set `font-variant-numeric: tabular-nums` on a slab numeral. Give the numeral a `min-width` in `ch` to keep its place.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Besley carries names and numerals. Libre Franklin carries all other text, including the numbers in rows and on sliders. Libre Franklin can use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Libre Franklin uses weight 400 for text and weight 600 for labels. Besley uses weight 700 for names and weight 900 for heads and numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "A sheet at rest has no shadow. A shadow shows only where one layer moves above a different layer: the dialog and the sticky beach cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put text in navy ink on ocean, foam, sand, or dune. Put foam text on deep ocean or navy ink.",
+      "Do keep green on small marks only: mutation marks, the radiation slider, link underlines, and thin bars.",
+      "Do give each state a second signal: a dash pattern, a different shape, or a text label.",
+      "Do make each new sheet flat and square, with a foam ground and 1.25rem of padding.",
+      "Do use a 4px radius and a 2px navy ink border for each new button.",
+      "Do set names and large numerals in Besley at weight 700 or 900.",
+      "Do change `src/style.css` and `src/render.ts` together when a color changes.",
+      "Do keep each contrast at WCAG 2.2 level AA: 4.5 to 1 for text and 3 to 1 for marks."
+    ],
+    "donts": [
+      "Don't set `font-variant-numeric: tabular-nums` on a Besley numeral. The tabular zero of Besley is broken.",
+      "Don't use green for a sheet, a band, a button ground, or a headline.",
+      "Don't add yellow or a different new hue to a beach floor or a sheet. Both beach floors are sand.",
+      "Don't let hue alone show a difference between the two beaches.",
+      "Don't add a shadow or a border to a sheet at rest.",
+      "Don't add a radius to a sheet, a band, or a beach floor.",
+      "Don't use the three shell colors or a crab color on text, controls, or sheets.",
+      "Don't put ochre or green text on the ocean ground. The contrast is below 4.5 to 1."
+    ]
+  }
+}

@@ -2,20 +2,35 @@ import { GENE, GENOME_SIZE, lengthOf, SEGMENTS, type Genome } from './crab';
 import { measure, type Fit } from './fitness';
 import type { Shell } from './shell';
 
-export const FAMILIES = 4;
-export const PER_FAMILY = 60;
+export const BEACHES = 2;
+export const PER_BEACH = 120;
+export const RADIOACTIVE = 1;
+export const RADIATION = 3;
 const ELITE = 2;
 const TOURNAMENT = 3;
-const MIGRATE_EVERY = 30;
 const SETTLE_AFTER = 200;
 const SETTLE_GAIN = 0.003;
+const MUTATED_FROM = 0.005;
 
 export type Rng = () => number;
+
+export interface Origin {
+  parents: [Genome, Genome];
+  /** For each gene, the index of the parent that gave it. */
+  from: Uint8Array;
+  /** For each gene, 1 if mutation changed it. */
+  mutated: Uint8Array;
+  born: number;
+}
 
 export interface Crab {
   genome: Genome;
   fit: Fit;
+  /** Absent on a crab of the random first generation. */
+  origin?: Origin;
 }
+
+type Entry = Pick<Crab, 'genome' | 'origin'>;
 
 export function seededRng(seed: number): Rng {
   let a = seed >>> 0;
@@ -31,82 +46,82 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 export class Evolution {
   generation = 0;
-  /** Scales how often and how far genes mutate. */
-  mutation = 1;
-  families: Crab[][];
-  private markScore = -Infinity;
-  private markGeneration = 0;
+  /** Scales how often and how far genes mutate on the radioactive beach. */
+  radiation = RADIATION;
+  /** Isolated populations, each with its best crab first. */
+  beaches: Crab[][];
+  private marks: { score: number; generation: number }[] = [];
 
   constructor(
     private shell: Shell,
     private rng: Rng = Math.random,
   ) {
-    this.families = Array.from({ length: FAMILIES }, () =>
-      this.rank(Array.from({ length: PER_FAMILY }, () => this.randomGenome())),
+    this.beaches = Array.from({ length: BEACHES }, () =>
+      this.rank(Array.from({ length: PER_BEACH }, () => ({ genome: this.randomGenome() }))),
     );
-    this.markScore = this.best.fit.score;
+    this.restartSettling();
   }
 
   get best(): Crab {
-    return this.families.reduce((top, b) => (b[0].fit.score > top.fit.score ? b[0] : top), this.families[0][0]);
-  }
-
-  get median(): number {
-    const scores = this.families.flatMap((b) => b.map((c) => c.fit.score)).sort((a, b) => a - b);
-    return scores[scores.length >> 1];
+    return this.beaches.reduce((top, b) => (b[0].fit.score > top.fit.score ? b[0] : top), this.beaches[0][0]);
   }
 
   get settled(): boolean {
-    return this.generation - this.markGeneration >= SETTLE_AFTER;
+    return this.marks.every((m) => this.generation - m.generation >= SETTLE_AFTER);
+  }
+
+  /** For each beach, the mean number of mutated genes in a child of this generation. */
+  get mutated(): (number | null)[] {
+    return this.beaches.map((beach) => {
+      const children = beach.filter((c) => c.origin?.born === this.generation);
+      const total = children.reduce((sum, c) => sum + c.origin!.mutated.reduce((a, flag) => a + flag, 0), 0);
+      return children.length ? total / children.length : null;
+    });
   }
 
   /** Moves the living population into a new shell. */
   changeShell(shell: Shell) {
     this.shell = shell;
-    this.families = this.families.map((b) => this.rank(b.map((c) => c.genome)));
+    this.beaches = this.beaches.map((b) => this.rank(b));
     this.restartSettling();
   }
 
   restartSettling() {
-    this.markScore = this.best.fit.score;
-    this.markGeneration = this.generation;
+    this.marks = this.beaches.map((b) => ({ score: b[0].fit.score, generation: this.generation }));
   }
 
   step() {
-    this.families = this.families.map((family) => {
-      const next = family.slice(0, ELITE).map((c) => c.genome);
-      while (next.length < PER_FAMILY) {
-        next.push(this.mutate(this.cross(this.pick(family), this.pick(family))));
-      }
+    this.beaches = this.beaches.map((beach, i) => {
+      const rate = i === RADIOACTIVE ? this.radiation : 1;
+      const next: Entry[] = beach.slice(0, ELITE);
+      while (next.length < PER_BEACH) next.push(this.breed(this.pick(beach), this.pick(beach), rate));
       return this.rank(next);
     });
     this.generation++;
-    if (this.generation % MIGRATE_EVERY === 0) this.migrate();
-    const score = this.best.fit.score;
-    if (score > this.markScore + SETTLE_GAIN) {
-      this.markScore = score;
-      this.markGeneration = this.generation;
-    }
-  }
-
-  private rank(genomes: Genome[]): Crab[] {
-    return genomes
-      .map((genome) => ({ genome, fit: measure(genome, this.shell) }))
-      .sort((a, b) => b.fit.score - a.fit.score);
-  }
-
-  private migrate() {
-    const travellers = this.families.map((b) => b[0]);
-    this.families.forEach((family, i) => {
-      family[family.length - 1] = travellers[(i + FAMILIES - 1) % FAMILIES];
-      family.sort((a, b) => b.fit.score - a.fit.score);
+    this.beaches.forEach((beach, i) => {
+      const score = beach[0].fit.score;
+      if (score > this.marks[i].score + SETTLE_GAIN) this.marks[i] = { score, generation: this.generation };
     });
   }
 
-  private pick(family: Crab[]): Genome {
-    let index = family.length;
-    for (let i = 0; i < TOURNAMENT; i++) index = Math.min(index, Math.floor(this.rng() * family.length));
-    return family[index].genome;
+  private rank(entries: Entry[]): Crab[] {
+    return entries
+      .map(({ genome, origin }) => ({ genome, origin, fit: measure(genome, this.shell) }))
+      .sort((a, b) => b.fit.score - a.fit.score);
+  }
+
+  private breed(a: Genome, b: Genome, rate: number): Entry {
+    const from = new Uint8Array(GENOME_SIZE);
+    const crossed = this.cross(a, b, from);
+    const genome = this.mutate(crossed.slice(), rate);
+    const mutated = Uint8Array.from(genome, (v, i) => Number(Math.abs(v - crossed[i]) > MUTATED_FROM));
+    return { genome, origin: { parents: [a, b], from, mutated, born: this.generation + 1 } };
+  }
+
+  private pick(beach: Crab[]): Genome {
+    let index = beach.length;
+    for (let i = 0; i < TOURNAMENT; i++) index = Math.min(index, Math.floor(this.rng() * beach.length));
+    return beach[index].genome;
   }
 
   private randomGenome(): Genome {
@@ -116,35 +131,32 @@ export class Evolution {
   }
 
   /** One cut point for the whole body, so a child keeps a working front from one parent. */
-  private cross(a: Genome, b: Genome): Genome {
+  private cross(a: Genome, b: Genome, from: Uint8Array): Genome {
     const child = a.slice();
     if (this.rng() < 0.3) return child;
-    for (let i = 0; i < GENE.widths; i++) if (this.rng() < 0.5) child[i] = b[i];
-    child[GENE.offset] = a[GENE.offset];
-    child[GENE.heading] = a[GENE.heading];
+    for (let i = 0; i < GENE.widths; i++) if (this.rng() < 0.5) from[i] = 1;
+    from[GENE.offset] = from[GENE.heading] = 0;
     const cut = Math.floor(this.rng() * (SEGMENTS + 1));
-    for (let i = cut; i < SEGMENTS; i++) {
-      child[GENE.widths + i] = b[GENE.widths + i];
-      child[GENE.bends + i] = b[GENE.bends + i];
-    }
+    for (let i = cut; i < SEGMENTS; i++) from[GENE.widths + i] = from[GENE.bends + i] = 1;
+    from.forEach((parent, i) => parent && (child[i] = b[i]));
     return child;
   }
 
-  private mutate(g: Genome): Genome {
-    const nudge = (i: number, size: number) => (g[i] = clamp(g[i] + this.gauss() * size * this.mutation));
+  private mutate(g: Genome, rate: number): Genome {
+    const nudge = (i: number, size: number) => (g[i] = clamp(g[i] + this.gauss() * size * rate));
     const reach = this.rng() < 0.5 ? 0.02 : 0.1;
-    for (let i = 0; i < GENE.hue; i++) if (this.rng() < 0.12 * this.mutation) nudge(i, reach);
-    for (let i = GENE.widths; i < GENOME_SIZE; i++) if (this.rng() < 0.1 * this.mutation) nudge(i, reach);
-    if (this.rng() < 0.05 * this.mutation) g[GENE.widths + Math.floor(this.rng() * SEGMENTS * 2)] = this.rng();
-    if (this.rng() < 0.3 * this.mutation) {
+    for (let i = 0; i < GENE.hue; i++) if (this.rng() < 0.12 * rate) nudge(i, reach);
+    for (let i = GENE.widths; i < GENOME_SIZE; i++) if (this.rng() < 0.1 * rate) nudge(i, reach);
+    if (this.rng() < 0.05 * rate) g[GENE.widths + Math.floor(this.rng() * SEGMENTS * 2)] = this.rng();
+    if (this.rng() < 0.3 * rate) {
       // Opposite bends on two neighbours shift the tail sideways without a swing.
       const i = GENE.bends + Math.floor(this.rng() * (SEGMENTS - 1));
-      const d = this.gauss() * 0.08 * this.mutation;
+      const d = this.gauss() * 0.08 * rate;
       g[i] = clamp(g[i] + d);
       g[i + 1] = clamp(g[i + 1] - d);
     }
-    if (this.rng() < 0.1 * this.mutation) this.trimOrExtend(g);
-    g[GENE.hue] = (g[GENE.hue] + this.gauss() * 0.006 * this.mutation + 1) % 1;
+    if (this.rng() < 0.1 * rate) this.trimOrExtend(g);
+    g[GENE.hue] = (g[GENE.hue] + this.gauss() * 0.006 * rate + 1) % 1;
     return g;
   }
 

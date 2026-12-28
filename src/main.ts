@@ -1,26 +1,30 @@
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/besley';
+import '@fontsource-variable/libre-franklin';
 import './style.css';
 import { drawChart } from './chart';
-import type { Genome } from './crab';
+import { GENOME_SIZE, SEGMENTS, type Genome } from './crab';
+import type { Crab } from './evolution';
 import { outlineFromStroke, type Pt } from './geometry';
 import { PRESETS } from './presets';
 import { SHOWN_RANKS, type FromWorker, type Moment, type Speed, type ToWorker } from './protocol';
 import { openLab } from './lab';
-import { drawCrab, drawMoveIn, drawShell, INK, prepare, trace } from './render';
+import { BEACH_SAND, drawCrab, drawGhost, drawMoveIn, drawShell, INK, prepare, trace } from './render';
 import { buildShell, type Shell } from './shell';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $<HTMLCanvasElement>('stage');
 const chart = $<HTMLCanvasElement>('chart');
-const familyView = $<HTMLCanvasElement>('families');
+const beachView = $<HTMLCanvasElement>('beaches');
 const scrub = $<HTMLInputElement>('scrub');
+const radiation = $<HTMLInputElement>('radiation');
 const runButton = $<HTMLButtonElement>('run');
 const restartButton = $<HTMLButtonElement>('restart');
 const message = $('message');
-const result = $('result');
+const pens = $('pens');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const MOVE_IN_MS = 3200;
 const drawButton = document.createElement('button');
+const presetButtons: HTMLButtonElement[] = [];
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 const post = (m: ToWorker) => worker.postMessage(m);
@@ -30,7 +34,7 @@ const DRAW_HINT = 'Draw the shell here in one stroke. Leave a gap for the mouth.
 let epoch = 0;
 let shells: { shell: Shell; from: number }[] = [];
 let history: Moment[] = [];
-let families: Genome[][] = [];
+let beaches: Genome[][] = [];
 let selected = 0;
 let live = true;
 let state: 'ready' | 'running' | 'paused' | 'settled' = 'ready';
@@ -75,9 +79,12 @@ function useShell(shell: Shell, keep: boolean) {
   setState('ready');
 }
 
-function useStroke(stroke: Pt[]) {
+const fitOf = (crab: Crab) => Math.max(0, Math.round(crab.fit.score * 100));
+
+function useStroke(stroke: Pt[], preset?: HTMLButtonElement) {
   const result = outlineFromStroke(stroke);
   if (!result.ok) return say(result.reason, true);
+  presetButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === preset)));
   const evolved = (history.at(-1)?.generation ?? 0) > 0;
   useShell(buildShell(result.outline), evolved);
   setDrawing(false);
@@ -85,24 +92,20 @@ function useStroke(stroke: Pt[]) {
 }
 
 function celebrate() {
-  const arrival = history[shells[shells.length - 1].from].generation;
   const last = history[history.length - 1];
-  const winner = history.find((m) => m.generation >= arrival && m.fit.score === last.fit.score) ?? last;
-  const count = winner.generation - arrival;
-  const idle = last.generation - winner.generation;
-  say('');
-  $('result-count').textContent =
-    `It took ${count.toLocaleString()} ${count === 1 ? 'generation' : 'generations'} of crabs to move into this shell.`;
-  $('result-detail').textContent =
-    `The winner fills ${Math.round(last.fit.fill * 100)}% of it.` +
-    (idle > 1 ? ` The last ${idle.toLocaleString()} generations found nothing better.` : '');
+  const count = last.generation - history[shells[shells.length - 1].from].generation;
+  say(`After ${count.toLocaleString()} generations, neither beach finds a better crab. A crab moves into the shell on each beach.`);
   movedInAt = performance.now();
 }
 
 worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
   if (data.epoch !== epoch) return;
   history.push(...data.moments);
-  families = data.families;
+  beaches = data.beaches;
+  data.mutated.forEach((mean, beach) => {
+    $(`rate-${beach}`).textContent = mean === null ? 'No children yet' : `${mean.toFixed(1)} genes`;
+    $(`rate-bar-${beach}`).style.width = `${((mean ?? 0) / GENOME_SIZE) * 100}%`;
+  });
   if (live) selected = history.length - 1;
   if (data.settled && state === 'running') {
     setState('settled');
@@ -113,6 +116,20 @@ worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
 
 const moveInTime = () =>
   movedInAt === null ? 0 : calm.matches ? 1 : Math.min(1, (performance.now() - movedInAt) / MOVE_IN_MS);
+
+const GHOST_ALPHA = [0.5, 0.36, 0.24];
+
+/** The best crabs at one half, one quarter, and one eighth of the run in the current shell. */
+function ghostsOf(beach: number): Genome[] {
+  const from = shells.findLast((s) => s.from <= selected)?.from ?? 0;
+  const seen = new Set([history[selected].best[beach].fit.score]);
+  return [2, 4, 8].flatMap((part) => {
+    const { genome, fit } = history[from + Math.floor((selected - from) / part)].best[beach];
+    if (seen.has(fit.score)) return [];
+    seen.add(fit.score);
+    return [genome];
+  });
+}
 
 function drawStage() {
   const { ctx, w, h } = prepare(stage);
@@ -126,35 +143,125 @@ function drawStage() {
     return;
   }
   const shell = shellAt(selected);
-  const best = history[selected];
   if (!shell) return;
-  const pad = 6;
-  const half = w / 2;
-  const scale = Math.min(half - pad * 2, h - pad * 2) / 415;
-  if (movedInAt !== null && live && best) {
-    const top = Math.max(0, result.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) + pad;
-    const cell = { x: pad, y: pad, w: half - pad * 2, h: h - pad * 2 };
-    const cells = {
-      shell: cell,
-      crab: { ...cell, x: half + pad },
-      finale: { x: pad, y: top, w: w - pad * 2, h: h - top - pad },
-    };
-    drawMoveIn(ctx, shell, best.genome, cells, scale, moveInTime());
-    return;
-  }
-  const cell = { x: pad, y: pad, w: half - pad * 2, h: h - pad * 2 };
-  drawShell(ctx, shell, cell, scale);
-  if (best) drawCrab(ctx, shell, best.genome, { ...cell, x: half + pad }, scale, true);
+  const pad = 8;
+  const gap = parseFloat(getComputedStyle(pens).columnGap) || 0;
+  const width = (w - gap) / 2;
+  const wide = Math.min(width / 2, h) > Math.min(width, h / 2);
+  const finale = movedInAt !== null && live;
+  BEACH_SAND.forEach((sand, i) => {
+    const x = i * (width + gap);
+    ctx.fillStyle = sand;
+    ctx.fillRect(x, 0, width, h);
+    const whole = { x: x + pad, y: pad, w: width - pad * 2, h: h - pad * 2 };
+    const shellCell = wide ? { ...whole, w: whole.w / 2 } : { ...whole, h: whole.h / 2 };
+    const crabCell = wide ? { ...shellCell, x: whole.x + whole.w / 2 } : { ...shellCell, y: whole.y + whole.h / 2 };
+    const scale = Math.min(shellCell.w, shellCell.h) / 415;
+    const shift = Math.min(14, crabCell.w * 0.07);
+    const front = { x: crabCell.x, y: crabCell.y + shift * 1.5, w: crabCell.w - shift * 3, h: crabCell.h - shift * 1.5 };
+    const best = history[selected]?.best[i];
+    if (finale && best) {
+      drawMoveIn(ctx, shell, best.genome, { shell: shellCell, crab: crabCell, finale: whole }, scale, moveInTime());
+      return;
+    }
+    drawShell(ctx, shell, shellCell, scale);
+    if (!best) return;
+    ghostsOf(i)
+      .reverse()
+      .forEach((genome, n, all) => {
+        const back = all.length - n;
+        const cell = { ...front, x: front.x + shift * back, y: front.y - shift * 0.5 * back };
+        drawGhost(ctx, shell, genome, cell, scale, GHOST_ALPHA[back - 1]);
+      });
+    drawCrab(ctx, shell, best.genome, front, scale, true);
+  });
 }
 
-function drawFamilies() {
-  const { ctx, w, h } = prepare(familyView);
+const LANES = ['Parent 1', 'Parent 2', 'Mutated'];
+const GROUPS = ['Head and pose', 'Body width', 'Body bend'];
+const lanes = BEACH_SAND.map((_, beach) => {
+  const root = $(`lanes-${beach}`);
+  const rows = LANES.map((name, row) => {
+    const label = document.createElement('span');
+    label.textContent = name;
+    label.style.gridRow = String(row + 1);
+    root.append(label);
+    return Array.from({ length: GENOME_SIZE }, (_, gene) => {
+      const cell = document.createElement('i');
+      cell.classList.toggle('spot', row === 2);
+      cell.style.gridArea = `${row + 1} / ${2 + gene + Math.floor(gene / SEGMENTS)}`;
+      root.append(cell);
+      return cell;
+    });
+  });
+  GROUPS.forEach((name, group) => {
+    const label = document.createElement('em');
+    label.textContent = name;
+    label.style.gridArea = `${LANES.length + 1} / ${2 + group * (SEGMENTS + 1)} / auto / span ${SEGMENTS}`;
+    root.append(label);
+  });
+  return rows;
+});
+const parentKeys: string[] = [];
+const genes = (n: number) => `${n} ${n === 1 ? 'gene' : 'genes'}`;
+
+function drawParents(crab: Crab, beach: number) {
+  const canvas = $<HTMLCanvasElement>(`family-${beach}`);
+  const shell = shellAt(selected);
+  if (!shell) return;
+  const { origin } = crab;
+  const key = [origin?.born, crab.fit.score, shell.maxDepth, canvas.clientWidth, devicePixelRatio].join();
+  if (key === parentKeys[beach]) return;
+  parentKeys[beach] = key;
+
+  canvas.parentElement!.classList.toggle('unborn', !origin);
+  lanes[beach].forEach((cells, row) =>
+    cells.forEach((cell, gene) =>
+      cell.classList.toggle('on', !!origin && (row === 2 ? origin.mutated[gene] === 1 : origin.from[gene] === row)),
+    ),
+  );
+  if (origin) {
+    const second = origin.from.reduce((sum, parent) => sum + parent, 0);
+    const mutated = origin.mutated.reduce((sum, flag) => sum + flag, 0);
+    $(`note-${beach}`).textContent =
+      `Born in generation ${origin.born.toLocaleString()}. Parent 1 gave ${genes(GENOME_SIZE - second)}. ` +
+      `Parent 2 gave ${genes(second)}. Mutation changed ${genes(mutated)}.`;
+  } else {
+    $(`note-${beach}`).textContent = 'This crab is from the random first generation. It has no parents.';
+  }
+
+  const { ctx, w, h } = prepare(canvas);
+  const third = w / 3;
+  const cell = (n: number) => ({ x: third * n + 16, y: 4, w: third - 32, h: h - 8 });
+  const scale = Math.min(third - 32, h - 8) / 440;
+  origin?.parents.forEach((genome, n) => drawCrab(ctx, shell, genome, cell(n), scale, false));
+  drawCrab(ctx, shell, crab.genome, origin ? cell(2) : cell(1), scale, true);
+  if (!origin) return;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const y = h / 2;
+  ctx.beginPath();
+  for (const d of [-1, 1]) {
+    ctx.moveTo(third - 6, y - 6 * d);
+    ctx.lineTo(third + 6, y + 6 * d);
+  }
+  ctx.moveTo(third * 2 - 9, y);
+  ctx.lineTo(third * 2 + 9, y);
+  ctx.moveTo(third * 2 + 3, y - 6);
+  ctx.lineTo(third * 2 + 9, y);
+  ctx.lineTo(third * 2 + 3, y + 6);
+  ctx.stroke();
+}
+
+function drawBeaches() {
+  const { ctx, w, h } = prepare(beachView);
   const shell = shells.at(-1)?.shell;
   if (!shell) return;
-  families.forEach((row, y) =>
+  beaches.forEach((row, y) =>
     row.forEach((genome, x) => {
       const cw = w / row.length;
-      const ch = h / families.length;
+      const ch = h / beaches.length;
       const cell = { x: cw * x + 4, y: ch * y + 4, w: cw - 8, h: ch - 8 };
       drawCrab(ctx, shell, genome, cell, Math.min(cell.w, cell.h) / 440, false);
     }),
@@ -165,23 +272,28 @@ function frame() {
   requestAnimationFrame(frame);
   const at = history[selected];
   if (stale) {
-    drawFamilies();
+    drawBeaches();
     if (at) {
       drawChart(chart, history, shells.slice(1).map((s) => s.from), selected);
       scrub.disabled = false;
       scrub.max = String(history.length - 1);
       scrub.value = String(selected);
-      $('fill').textContent = String(Math.round(at.fit.fill * 100));
+      const fits = at.best.map(fitOf);
+      at.best.forEach((crab, beach) => {
+        $(`fit-${beach}`).textContent = `${fits[beach]}%`;
+        drawParents(crab, beach);
+      });
+      scrub.setAttribute(
+        'aria-valuetext',
+        `Generation ${at.generation}. Normal crab fit ${fits[0]}%. Radioactive crab fit ${fits[1]}%.`,
+      );
       $('generation').textContent = at.generation.toLocaleString();
-      $('generation-label').textContent = live ? 'generations' : 'generation, looking back';
-      $('crab-generation').textContent = at.generation.toLocaleString();
+      $('generation-label').textContent = live ? 'Generation' : 'Past generation';
     }
   }
   const finale = movedInAt !== null && live && !drawing;
   const moving = finale && !finished;
   finished = finale && moveInTime() === 1;
-  result.classList.toggle('shown', finished);
-  $('captions').classList.toggle('covered', drawing || finale);
   if (stale || pen || moving) drawStage();
   stale = false;
 }
@@ -214,7 +326,8 @@ stage.addEventListener('pointercancel', lift);
 for (const { name, stroke } of PRESETS) {
   const button = document.createElement('button');
   button.textContent = name;
-  button.addEventListener('click', () => useStroke(stroke));
+  button.addEventListener('click', () => useStroke(stroke, button));
+  presetButtons.push(button);
   $('presets').append(button);
 }
 drawButton.addEventListener('click', () => {
@@ -233,7 +346,7 @@ $('presets').append(drawButton);
 
 for (const rank of SHOWN_RANKS) {
   const label = document.createElement('span');
-  label.textContent = rank === 1 ? '1st' : `${rank}th`;
+  label.textContent = String(rank);
   $('ranks').append(label);
 }
 
@@ -259,12 +372,15 @@ restartButton.addEventListener('click', () => {
 $('speed').addEventListener('change', (e) =>
   post({ type: 'speed', speed: (e.target as HTMLInputElement).value as Speed }),
 );
-$('mutation').addEventListener('input', (e) =>
-  post({ type: 'mutation', mutation: Number((e.target as HTMLInputElement).value) }),
-);
+const sendRadiation = () => {
+  const level = Number(radiation.value);
+  $('radiation-value').textContent = `${level}× the mutation of the Normal beach`;
+  post({ type: 'radiation', radiation: level });
+};
+radiation.addEventListener('input', sendRadiation);
 $('lab-open').addEventListener('click', () => {
   const shell = shellAt(selected);
-  const best = history[selected];
+  const best = history[selected]?.best.reduce((top, crab) => (crab.fit.score > top.fit.score ? crab : top));
   if (!shell || !best) return;
   const wasRunning = state === 'running';
   if (wasRunning) {
@@ -286,6 +402,7 @@ new ResizeObserver(() => (stale = true)).observe(stage);
 document.fonts.ready.then(() => (stale = true));
 
 post({ type: 'speed', speed: document.querySelector<HTMLInputElement>('#speed input:checked')!.value as Speed });
-useStroke(PRESETS[0].stroke);
-say('Choose a shell or draw your own. Then click Start.');
+sendRadiation();
+useStroke(PRESETS[0].stroke, presetButtons[0]);
+say('Choose a shell type or draw your own. Then click Start.');
 frame();

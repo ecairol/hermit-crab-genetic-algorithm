@@ -2,20 +2,21 @@
 
 This is a sequel to [conch-shell-genetic-algorithm](https://github.com/ecairol/conch-shell-genetic-algorithm), a small experiment from 2016 in which triangles evolved to match a triangular shell. That experiment was inspired by [Machine Learning: Introduction to Genetic Algorithms](https://burakkanber.com/blog/machine-learning-genetic-algorithms-part-1-javascript/) by Burak Kanber.
 
-In this new demo, you can select different types of shells or even draw one yourself. There are also four families of crabs that compete for the same shell. Watch the hermit crab population evolve to fit it.
+In this new demo, you can select different types of shells or even draw one yourself. Two isolated beaches have the same type of shell, and the crabs on the Radioactive beach mutate more. Watch both hermit crab populations evolve to fit it.
 
 **[Try the live demo](https://genetic-algorithm.space.fast/)**
 
-![The demo page: a spiral shell beside the best crab, a chart of the fit, and a sample of the four crab families](docs/screenshot.png)
+![The demo page: the two beaches with a spiral shell and their best crabs, a chart of the fit, and the first step of the lesson](docs/screenshot.png)
 
-This is an interactive demo of a genetic algorithm. Four families of crabs breed, mutate, and compete for your shell. When they stop improving, the best crab moves in.
+This is an interactive demo of a genetic algorithm. The crabs on two beaches mix their genes and mutate to fit your shell. When both beaches stop improving, the best crab on each beach moves in.
 
 ## What you can do
 
 - **Pick or draw a shell.** Start with the conch, the spiral, or the horn, or draw your own in one stroke.
 - **Change the shell after a run.** The same crabs must adapt to the new one.
 - **Look back in time.** A slider shows the best crab of every past generation.
-- **Follow the families.** Children inherit their color, so you can see one family take over.
+- **Compare the beaches.** The Normal beach and the Radioactive beach have the same type of shell. A slider sets the radiation.
+- **Follow the colors.** Children inherit their color, so you can see one line of crabs take over a beach.
 - **Edit the genes yourself.** Move 21 sliders, or click "Mutate a little", and try to beat evolution by hand.
 
 ## Run it locally
@@ -51,7 +52,7 @@ Claw balance, eye stalks, and color do not affect the score.
 
 ### The score
 
-A crab scores points when its body fills the shell and its claws close the mouth. It loses points when its body:
+The score is a fit from 0% to 100%. The fit rises when the body of a crab fills the shell and its claws close the mouth. The fit falls when the body:
 
 - pokes out of the shell
 - crosses or squeezes into a wall
@@ -59,12 +60,12 @@ A crab scores points when its body fills the shell and its claws close the mouth
 
 ### The evolution
 
-1. The app creates four families of 60 random crabs.
-2. In each family, crabs with a better score are more likely to become parents.
+1. The app creates two beaches of 120 random crabs. No crab moves between the beaches.
+2. On each beach, crabs with a better score are more likely to become parents.
 3. Most children mix the genes of two parents. Small random mutations then change some genes.
-4. The two best crabs of each family pass to the next generation without a change.
-5. Every 30 generations, a copy of each family's best crab joins the next family.
-6. The run stops when 200 generations pass without a clear improvement.
+4. On the Radioactive beach, mutations occur more often and change the genes more. A slider sets the radiation from 1 to 4 times the mutation of the Normal beach. The default is 3.
+5. The two best crabs of each beach pass to the next generation without a change.
+6. The run stops when 200 generations pass without a clear improvement on each beach.
 
 ### Evolution finds loopholes
 
@@ -80,7 +81,7 @@ There is no framework. The page uses TypeScript, Canvas 2D, and a Web Worker.
 | `shell.ts` | Maps the distance to the nearest wall and the path length from the mouth |
 | `crab.ts` | Turns genes into a body |
 | `fitness.ts` | Scores a crab in a shell |
-| `evolution.ts` | Breeds the families |
+| `evolution.ts` | Runs selection, crossover, and mutation on the two beaches |
 | `worker.ts` | Runs the evolution away from the main thread |
 | `render.ts`, `chart.ts` | Draw the shell, the crabs, and the chart |
 | `main.ts`, `lab.ts` | Control the page and the gene editor |

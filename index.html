@@ -4,80 +4,165 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Draw a shell and watch hermit crabs evolve to fit it." />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>🐚</text></svg>" />
+    <meta name="theme-color" content="#a9d6ec" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='26' fill='%2314506e' stroke='%2314506e' stroke-width='14' stroke-linecap='round' stroke-dasharray='0 10.21'/><circle cx='40' cy='40' r='18' fill='none' stroke='%23f6efde' stroke-width='3'/></svg>" />
     <title>Genetic Algorithm Demo</title>
   </head>
   <body>
-    <header>
-      <h1>Genetic Algorithm Demo</h1>
-      <p>
-        A genetic algorithm borrows ideas from evolution to solve a problem. Evolution in nature has no goal,
-        but here we set one: find a hermit crab that fits a shell. Each crab has 21 genes that set its shape and
-        color. The crabs with the best fit become parents, and their children mix the genes of both parents with
-        small random mutations. A crab never changes shape. When a better crab is born, it takes the place of
-        the previous best.
-      </p>
-      <button id="lab-open" aria-haspopup="dialog">Change the 21 genes of this crab yourself</button>
-    </header>
-
     <main>
-      <section class="stage" aria-label="Shell and best crab">
-        <p id="message" role="status"></p>
-        <div id="result" role="status">
-          <p id="result-count"></p>
-          <p id="result-detail"></p>
-        </div>
-        <canvas id="stage" role="img" aria-label="The shell beside the best crab. Also the drawing area."></canvas>
-        <div class="captions" id="captions">
-          <p>The shell</p>
-          <p>Best crab of generation <span id="crab-generation">0</span></p>
-        </div>
-        <div class="presets" id="presets"><span>Shell:</span></div>
-      </section>
-
-      <div class="column">
-        <section class="box options" aria-label="Options and progress">
-        <div class="readout">
-          <p class="big"><span><b id="fill">0</b>%</span><small>of the shell filled</small></p>
-          <p class="big"><span id="generation">0</span><small id="generation-label">generations</small></p>
-        </div>
-
-        <div class="controls">
-          <button id="run" class="primary">Start</button>
-          <button id="restart">New population</button>
-          <fieldset id="speed">
-            <legend>Speed</legend>
-            <label><input type="radio" name="speed" value="slow" checked /><span>Slow</span></label>
-            <label><input type="radio" name="speed" value="normal" /><span>Normal</span></label>
-            <label><input type="radio" name="speed" value="fast" /><span>Fast</span></label>
-          </fieldset>
-          <label class="slider">Mutation <input id="mutation" type="range" min="0" max="3" step="0.1" value="1" /></label>
-        </div>
-
-        <div class="history">
-          <p class="key"><span class="best">Best crab</span><span class="median">Median crab</span></p>
-          <canvas id="chart" aria-hidden="true"></canvas>
-          <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Look back at the best crab of a generation" />
-          <p class="hint">Drag to look back at earlier crabs.</p>
-        </div>
+      <header class="mast">
+        <h1>Genetic Algorithm Demo</h1>
+        <p class="lede">
+          A genetic algorithm borrows ideas from evolution to solve a problem. Evolution in nature has no goal,
+          but here we set one: find a hermit crab that fits a shell.
+        </p>
+        <p>
+          Two isolated beaches have 120 crabs each and the same type of shell. Each crab gets a fit score from 0%
+          to 100%.
+        </p>
+      </header>
+      <div class="bench">
+        <section class="ring" aria-label="The shell and the best crab on each beach">
+          <div class="office">
+            <p class="count"><span id="generation-label">Generation</span> <b id="generation">0</b></p>
+            <div class="actions">
+              <button id="restart" class="link">New population</button>
+              <button id="run" class="primary">Start</button>
+            </div>
+          </div>
+          <div class="pens" id="pens">
+            <h2 class="pen-name">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c3.3 0 3.3-3 6.7-3s3.3 3 6.6 3S18.7 6 22 6M2 17c3.3 0 3.3-3 6.7-3s3.3 3 6.6 3 3.4-3 6.7-3" /></svg>
+              Normal beach
+            </h2>
+            <h2 class="pen-name hot">
+              <svg class="trefoil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 2.47a11 11 0 0 1 11 0l-3.75 6.5a3.5 3.5 0 0 0-3.5 0z" /><path d="M6.5 2.47a11 11 0 0 1 11 0l-3.75 6.5a3.5 3.5 0 0 0-3.5 0z" transform="rotate(120 12 12)" /><path d="M6.5 2.47a11 11 0 0 1 11 0l-3.75 6.5a3.5 3.5 0 0 0-3.5 0z" transform="rotate(240 12 12)" /><circle cx="12" cy="12" r="2" /></svg>
+              Radioactive beach
+            </h2>
+            <canvas id="stage" role="img" aria-label="Each beach has the same shell and its best crab. Also the drawing area."></canvas>
+            <p class="points">
+              <b id="fit-0"></b> <span>fit of the best crab</span>
+            </p>
+            <p class="points">
+              <b id="fit-1"></b> <span>fit of the best crab</span>
+            </p>
+          </div>
+          <p id="message" role="status"></p>
         </section>
 
-        <section class="box families">
-          <h2>Four families</h2>
-          <p class="hint">Each family has 60 crabs that breed with each other. Every 30 generations, a copy of its best crab joins the next family. The columns show rank by fit, from best to worst. Children inherit their color.</p>
-          <div class="family-grid">
-            <span>Rank</span>
-            <div class="ranks" id="ranks"></div>
-            <div class="names"><span>Family 1</span><span>Family 2</span><span>Family 3</span><span>Family 4</span></div>
-            <canvas id="families" role="img" aria-label="Crabs from each family, by rank"></canvas>
+        <section class="record" aria-label="Progress and run options">
+          <p class="key">Fit of the best crab <span class="normal">Normal beach</span><span class="radioactive">Radioactive beach</span></p>
+          <canvas id="chart" aria-hidden="true"></canvas>
+          <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Look back at the best crab of a generation" />
+          <p class="hint">Drag to look back at earlier crabs. The faint shapes behind a crab are earlier best crabs.</p>
+          <div class="controls">
+            <fieldset id="speed">
+              <legend>Speed</legend>
+              <label><input type="radio" name="speed" value="slow" /><span>Slow</span></label>
+              <label><input type="radio" name="speed" value="normal" checked /><span>Normal</span></label>
+              <label><input type="radio" name="speed" value="fast" /><span>Fast</span></label>
+            </fieldset>
+            <label class="slider"><span>Radiation on the Radioactive beach</span> <input id="radiation" type="range" min="1" max="4" step="0.1" value="3" /><output id="radiation-value"></output></label>
           </div>
         </section>
       </div>
+
+      <article class="book">
+        <h2>Each generation has four steps</h2>
+        <p class="book-intro">They repeat until neither beach finds a better crab.</p>
+        <ol class="steps">
+          <li>
+            <h3>Fit</h3>
+            <p>
+              We set the goal: a shell. Both beaches have the same type of shell. Each crab gets a fit score from
+              0% to 100%.
+            </p>
+            <p>
+              The fit rises when the body fills the shell and the claws close the mouth. The fit falls when the
+              body pokes out or squeezes into a wall.
+            </p>
+            <div class="presets" id="presets"><span>Shell type on both beaches:</span></div>
+          </li>
+          <li>
+            <h3>Selection</h3>
+            <p>
+              Crabs with a better fit are more likely to become parents. For each parent, chance picks 3 crabs
+              from the beach. The crab with the best fit of the 3 becomes the parent.
+            </p>
+            <p>The 2 crabs with the best fit on each beach also go to the next generation without a change.</p>
+            <figure class="placings">
+              <h4>Crabs by rank</h4>
+              <div class="beach-grid">
+                <span>Rank</span>
+                <div class="ranks" id="ranks"></div>
+                <div class="rows">
+                  <div class="names"><span>Normal</span><span>Radioactive</span></div>
+                  <canvas id="beaches" role="img" aria-label="Six crabs from each beach, by rank"></canvas>
+                </div>
+              </div>
+              <p class="note">Six crabs from each beach, from the best rank to the worst rank. Children inherit their color.</p>
+            </figure>
+          </li>
+          <li>
+            <h3>Crossover</h3>
+            <p>
+              Each child gets its 21 genes from 2 parents. One cut along the body sets which body genes come from
+              each parent. Chance sets the parent of each head gene.
+            </p>
+            <p>
+              About 3 of each 10 children get all their genes from one parent. A crab never changes shape. When a
+              better crab is born, it takes the place of the previous best crab.
+            </p>
+            <figure class="parents">
+              <h4>Parents of the best Normal crab</h4>
+              <canvas id="family-0" role="img" aria-label="Parent 1, parent 2, and their child, the best Normal crab"></canvas>
+              <p class="family-names" aria-hidden="true"><span>Parent 1</span><span>Parent 2</span><span>Child</span></p>
+              <div class="lanes" id="lanes-0" aria-hidden="true"></div>
+              <p class="note" id="note-0"></p>
+            </figure>
+            <figure class="parents">
+              <h4>Parents of the best Radioactive crab</h4>
+              <canvas id="family-1" role="img" aria-label="Parent 1, parent 2, and their child, the best Radioactive crab"></canvas>
+              <p class="family-names" aria-hidden="true"><span>Parent 1</span><span>Parent 2</span><span>Child</span></p>
+              <div class="lanes" id="lanes-1" aria-hidden="true"></div>
+              <p class="note" id="note-1"></p>
+            </figure>
+            <button id="lab-open" aria-haspopup="dialog">Change the 21 genes of the best crab yourself</button>
+          </li>
+          <li>
+            <h3>Mutation</h3>
+            <p>
+              After the crossover, some genes of each child change by a small random amount. A mark in the Mutated
+              row of the figures above shows such a gene.
+            </p>
+            <p>
+              Both beaches have mutation. The Radiation slider below the chart sets how many times more the
+              children on the Radioactive beach mutate. No crab moves between the beaches.
+            </p>
+            <figure class="mutations">
+              <h4>Mutated genes in each child</h4>
+              <p class="rate"><span>Normal</span><span class="bar"><i id="rate-bar-0"></i></span><span id="rate-0"></span></p>
+              <p class="rate"><span>Radioactive</span><span class="bar"><i id="rate-bar-1"></i></span><span id="rate-1"></span></p>
+              <p class="note">The mean of the children in the current generation. Each child has 21 genes.</p>
+            </figure>
+          </li>
+        </ol>
+        <section class="ending">
+          <h3>The end of the run</h3>
+          <p>
+            The run ends when neither beach finds a better crab for 200 generations. Then a crab moves into the
+            shell on each beach.
+          </p>
+          <p>Click Keep evolving to continue the search. Drag the slider below the chart to look back.</p>
+        </section>
+      </article>
     </main>
 
     <footer>
-      A sequel to <a href="https://github.com/ecairol/conch-shell-genetic-algorithm">the 2016 conch shell genetic algorithm</a>, which was inspired by
-      <a href="https://burakkanber.com/blog/machine-learning-genetic-algorithms-part-1-javascript/">Machine Learning: Introduction to Genetic Algorithms</a> by Burak Kanber
+      <p>
+        A sequel to <a href="https://github.com/ecairol/conch-shell-genetic-algorithm">the 2016 conch shell genetic algorithm</a>, which was inspired by
+        <a href="https://burakkanber.com/blog/machine-learning-genetic-algorithms-part-1-javascript/">Machine Learning: Introduction to Genetic Algorithms</a> by Burak Kanber
+      </p>
     </footer>
     <dialog id="lab" aria-labelledby="lab-title">
       <header>
@@ -96,7 +181,7 @@
       <div class="column">
         <section class="box options" aria-label="Fit">
           <div class="readout three">
-            <p class="big"><span id="lab-score">0</span><small>fit score, up to 100</small></p>
+            <p class="big"><span><b id="lab-score">0</b>%</span><small>fit</small></p>
             <p class="big"><span><b id="lab-fill">0</b>%</span><small>of the shell filled</small></p>
             <p class="big"><span><b id="lab-spill">0</b>%</span><small>pokes outside</small></p>
           </div>

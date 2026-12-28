@@ -2,3 +2,9 @@ node_modules
 dist
 .spacefast
 /.spacefast-*
+
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/config.json
+!.impeccable/surfaces/
+.playwright-mcp

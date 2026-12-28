@@ -2,9 +2,12 @@ import { clawSpan, enter, GENE, grow, newBody, SAMPLES, SUBSTEPS, type Body, typ
 import type { Pt } from './geometry';
 import type { Shell } from './shell';
 
-export const INK = '#17324d';
+export const INK = '#102a3c';
+const GREEN = '#2a6f47';
+export const BEACH_LINE = ['#14506e', '#7d5210'];
+export const BEACH_SAND = ['#e9d3a3', '#e9d3a3'];
 const WALL = '#ffd9a0';
-const HOLLOW = '#f3f7ee';
+const HOLLOW = '#fbf6ea';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -258,7 +261,7 @@ export function drawInShell(ctx: Ctx, shell: Shell, genome: Genome, cell: Box, s
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 9;
     ctx.stroke();
-    ctx.strokeStyle = '#d63c22';
+    ctx.strokeStyle = GREEN;
     ctx.lineWidth = 5;
     ctx.stroke();
   });
@@ -276,6 +279,23 @@ export function drawCrab(ctx: Ctx, shell: Shell, genome: Genome, cell: Box, scal
     drawAbdomen(ctx, genome, grow(genome, shell), detail);
     drawHead(ctx, genome, shell, detail);
   });
+}
+
+let layer: HTMLCanvasElement | undefined;
+
+/** A faint crab. The separate layer keeps the body discs that overlap at one opacity. */
+export function drawGhost(ctx: Ctx, shell: Shell, genome: Genome, cell: Box, scale: number, alpha: number) {
+  const ratio = window.devicePixelRatio || 1;
+  layer ??= document.createElement('canvas');
+  layer.width = Math.ceil(cell.w * ratio);
+  layer.height = Math.ceil(cell.h * ratio);
+  const off = layer.getContext('2d')!;
+  off.setTransform(ratio, 0, 0, ratio, 0, 0);
+  drawCrab(off, shell, genome, { ...cell, x: 0, y: 0 }, scale, true);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(layer, cell.x, cell.y, cell.w, cell.h);
+  ctx.restore();
 }
 
 /** Matches the canvas buffer to its CSS size and returns a cleared context in CSS pixels. */

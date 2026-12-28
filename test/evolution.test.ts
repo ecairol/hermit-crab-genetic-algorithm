@@ -80,6 +80,25 @@ describe('Evolution', () => {
     }, 30_000);
   }
 
+  it('records the parents and the gene sources of each child', () => {
+    const evo = new Evolution(preset('Conch'), seededRng(3));
+    evo.step();
+    const children = evo.beaches.flat().filter((c) => c.origin?.born === 1);
+    expect(children).toHaveLength(236);
+    for (const { genome, origin } of children) {
+      const { parents, from, mutated } = origin!;
+      genome.forEach((v, i) => mutated[i] || expect(v).toBeCloseTo(parents[from[i]][i], 2));
+    }
+  });
+
+
+  it('fits worse on the radioactive beach', () => {
+    const evo = new Evolution(preset('Horn'), seededRng(5));
+    for (let i = 0; i < 200; i++) evo.step();
+    const [normal, radioactive] = evo.beaches.map((b) => b[0].fit.score);
+    expect(normal).toBeGreaterThan(radioactive + 0.05);
+  }, 30_000);
+
   it('adapts when the shell changes', () => {
     const evo = new Evolution(preset('Spiral'), seededRng(7));
     for (let i = 0; i < 300; i++) evo.step();
